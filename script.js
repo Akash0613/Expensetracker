@@ -40,20 +40,23 @@ document.addEventListener("DOMContentLoaded", () => {
     otpInput.focus();
 
     try {
-      const response = await fetch("http://localhost:8080/ExpenseTracker/sendOtp.php", {
+      const response = await fetch("/api/sendOtp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone: phone })
       });
 
       const data = await response.json();
-      console.log("PHP Response:", data);
+      console.log("Serverless Response:", data);
 
       if (data.success) {
-        alert("OTP Sent! Please check your phone.");
+        if (data.otp) {
+          alert("OTP Generated: " + data.otp + " (Development Mode)");
+        } else {
+          alert("OTP Sent! Please check your phone.");
+        }
       } else {
         alert("Failed to send OTP: " + data.message);
-        if (data.debug) console.log("Debug info:", data.debug);
       }
     } catch (err) {
       console.error(err);
@@ -72,14 +75,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      const response = await fetch("http://localhost:8080/ExpenseTracker/verifyOtp.php", {
+      const response = await fetch("/api/verifyOtp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone: phone, code: enteredOtp })
       });
 
       const data = await response.json();
-      console.log("Verify PHP Response:", data);
+      console.log("Verify Serverless Response:", data);
 
       if (data.success) {
         alert("OTP Verified!");

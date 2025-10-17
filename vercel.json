@@ -4,12 +4,19 @@
   "functions": {
     "api/sendOtp.js": {
       "runtime": "nodejs18.x"
+    },
+    "api/verifyOtp.js": {
+      "runtime": "nodejs18.x"
     }
   },
   "routes": [
     {
       "src": "/api/sendOtp",
       "dest": "/api/sendOtp.js"
+    },
+    {
+      "src": "/api/verifyOtp",
+      "dest": "/api/verifyOtp.js"
     }
   ]
 }
