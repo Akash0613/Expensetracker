@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Expense Tracker — Mobile</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <h1 class="app-title"><span class="animated">Expense</span> <span class="glow">Tracker</span></h1>
+
+      <!-- Round login button -->
+      <button id="loginBtn" class="round-btn" aria-label="Login">
+        🔒
+      </button>
+    </header>
+
+    <main class="container">
+      <section class="cards">
+        <article class="card card-income" id="cardIncome">
+          <div class="card-head">💵 Total Income</div>
+          <div class="card-value" id="incomeValue">₹0</div>
+        </article>
+
+        <article class="card card-expense" id="cardExpense">
+          <div class="card-head">💸 Total Expense</div>
+          <div class="card-value" id="expenseValue">₹0</div>
+        </article>
+
+        <article class="card card-balance" id="cardBalance">
+          <div class="card-head">🧮 Balance</div>
+          <div class="card-value" id="balanceValue">₹0</div>
+        </article>
+
+        <article class="card card-history" id="cardHistory">
+          <div class="card-head">📜 Transaction History</div>
+          <div class="card-value small" id="historySummary">No transactions yet</div>
+        </article>
+      </section>
+
+      <!-- Placeholder area for pages (we'll fill with JS navigation later) -->
+      <section id="pageArea" class="page-area">
+        <p class="muted">Tap any card to open its page (Income / Expense / History)</p>
+      </section>
+    </main>
+
+    <!-- Bottom toolbar -->
+    <nav class="bottom-toolbar">
+      <button class="tool-btn" id="monthBtn">📅</button>
+      <button class="tool-btn" id="chartBtn">📊</button>
+      <button class="tool-btn" id="exportBtn">⬇️</button>
+      <button class="tool-btn" id="settingsBtn">⚙️</button>
+    </nav>
+
+    <!-- Login Modal (hidden by default) -->
+    <div class="modal" id="loginModal" aria-hidden="true">
+      <div class="modal-card">
+        <h3>Login with Mobile</h3>
+        <label>
+          Mobile number
+          <input id="phoneInput" type="tel" placeholder="+91xxxxxxxxxx" />
+        </label>
+        <button id="sendOtpBtn" class="primary">Send OTP</button>
+
+        <div id="otpSection" style="display:none;">
+          <label>
+            Enter OTP
+            <input id="otpInput" type="number" maxlength="6" />
+          </label>
+          <button id="verifyOtpBtn" class="primary">Verify OTP</button>
+        </div>
+        <div class="modal-actions">
+          <button id="closeModal">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Period Selection Modal (hidden by default) -->
+    <div class="modal" id="periodModal" aria-hidden="true">
+      <div class="modal-card">
+        <h3>Select Period</h3>
+        <label>
+          Year
+          <select id="yearSelect">
+            <!-- Options will be populated by JS -->
+          </select>
+        </label>
+        <label>
+          Month
+          <select id="monthSelect">
+            <option value="1">January</option>
+            <option value="2">February</option>
+            <option value="3">March</option>
+            <option value="4">April</option>
+            <option value="5">May</option>
+            <option value="6">June</option>
+            <option value="7">July</option>
+            <option value="8">August</option>
+            <option value="9">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+          </select>
+        </label>
+        <div class="modal-actions">
+          <button id="selectPeriodBtn" class="primary">Select</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
+
+
+
+

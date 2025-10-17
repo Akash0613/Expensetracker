@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Transaction History — Expense Tracker</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <h1 class="app-title"><span class="animated">Transaction</span> <span class="glow">History</span></h1>
+
+      <!-- Back button -->
+      <button id="backBtn" class="round-btn" aria-label="Back">←</button>
+    </header>
+
+    <main class="container">
+      <div class="table-container">
+        <table id="historyTable" class="history-table">
+          <thead>
+            <tr>
+              <th data-sort="date">Date <span class="sort-icon">↕️</span></th>
+              <th>Description</th>
+              <th data-sort="amount">Amount <span class="sort-icon">↕️</span></th>
+              <th>Type</th>
+              <th>Category</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Transactions will be loaded here -->
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const phone = localStorage.getItem("loggedInUser");
+      if (!phone) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      const tableBody = document.querySelector('#historyTable tbody');
+      const backBtn = document.getElementById('backBtn');
+      let transactions = [];
+      let sortDirection = { date: 'desc', amount: 'desc' };
+
+      // Load and display transactions
+      function loadHistory() {
+        const userData = JSON.parse(localStorage.getItem(phone));
+        // Load all transactions from current month and archived months
+        transactions = [...userData.currentMonthTransactions];
+        for (const period in userData.archivedMonths) {
+          transactions = transactions.concat(userData.archivedMonths[period]);
+        }
+        transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        renderTable(transactions);
+      }
+
+      function renderTable(data) {
+        if (data.length === 0) {
+          tableBody.innerHTML = '<tr><td colspan="5" class="no-data">No transactions yet</td></tr>';
+          return;
+        }
+
+        tableBody.innerHTML = data.map(t => `
+          <tr>
+            <td>${t.date}</td>
+            <td>${t.title}</td>
+            <td>₹${t.amount}</td>
+            <td class="type-${t.type.toLowerCase()}">${t.type}</td>
+            <td>${t.category}</td>
+          </tr>
+        `).join('');
+      }
+
+      // Sorting functionality
+      document.querySelectorAll('th[data-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+          const sortBy = th.dataset.sort;
+          sortDirection[sortBy] = sortDirection[sortBy] === 'asc' ? 'desc' : 'asc';
+
+          transactions.sort((a, b) => {
+            if (sortBy === 'date') {
+              return sortDirection.date === 'asc' ? new Date(a.date) - new Date(b.date) : new Date(b.date) - new Date(a.date);
+            } else if (sortBy === 'amount') {
+              return sortDirection.amount === 'asc' ? a.amount - b.amount : b.amount - a.amount;
+            }
+          });
+
+          renderTable(transactions);
+        });
+      });
+
+      loadHistory();
+
+      // Back button
+      backBtn.addEventListener('click', () => {
+        window.location.href = 'index.html';
+      });
+    });
+  </script>
+</body>
+</html>
