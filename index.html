@@ -9,6 +9,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css" />
+
+  <!-- SheetJS library for Excel export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <!-- Chart.js library for charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
   <div class="app">
@@ -23,22 +29,22 @@
 
     <main class="container">
       <section class="cards">
-        <article class="card card-income" id="cardIncome">
+        <article class="card card-income" id="cardIncome" style="border: 1px solid #333;">
           <div class="card-head">💵 Total Income</div>
           <div class="card-value" id="incomeValue">₹0</div>
         </article>
 
-        <article class="card card-expense" id="cardExpense">
+        <article class="card card-expense" id="cardExpense" style="border: 1px solid #333;">
           <div class="card-head">💸 Total Expense</div>
           <div class="card-value" id="expenseValue">₹0</div>
         </article>
 
-        <article class="card card-balance" id="cardBalance">
+        <article class="card card-balance" id="cardBalance" style="border: 1px solid #333;">
           <div class="card-head">🧮 Balance</div>
           <div class="card-value" id="balanceValue">₹0</div>
         </article>
 
-        <article class="card card-history" id="cardHistory">
+        <article class="card card-history" id="cardHistory" style="border: 1px solid #333;">
           <div class="card-head">📜 Transaction History</div>
           <div class="card-value small" id="historySummary">No transactions yet</div>
         </article>
@@ -46,7 +52,6 @@
 
       <!-- Placeholder area for pages (we'll fill with JS navigation later) -->
       <section id="pageArea" class="page-area">
-        <p class="muted">Tap any card to open its page (Income / Expense / History)</p>
       </section>
     </main>
 
@@ -110,6 +115,34 @@
         </label>
         <div class="modal-actions">
           <button id="selectPeriodBtn" class="primary">Select</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Already Logged In Modal (hidden by default) -->
+    <div class="modal" id="alreadyLoggedInModal" aria-hidden="true">
+      <div class="modal-card">
+        <h3>Already Logged In</h3>
+        <p id="loggedInMessage">You are already logged in as [phone number]</p>
+        <div class="modal-actions">
+          <button id="logoutBtn" class="primary">Logout</button>
+          <button id="cancelBtn">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart Modal (hidden by default) -->
+    <div class="modal" id="chartModal" aria-hidden="true">
+      <div class="modal-card chart-modal-card">
+        <div class="chart-header">
+          <select id="chartTypeSelect">
+            <option value="bar">Bar Chart</option>
+            <option value="pie">Pie Chart</option>
+          </select>
+          <button id="closeChartModal" class="close-btn">✕</button>
+        </div>
+        <div class="chart-container">
+          <canvas id="chartCanvas"></canvas>
         </div>
       </div>
     </div>

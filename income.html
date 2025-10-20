@@ -15,15 +15,31 @@
     <header class="topbar">
       <h1 class="app-title"><span class="animated">Add</span> <span class="glow">Income</span></h1>
 
+      <!-- Logout button -->
+      <button id="logoutBtn" class="round-btn" aria-label="Logout">🔒</button>
+
       <!-- Back button -->
       <button id="backBtn" class="round-btn" aria-label="Back">←</button>
     </header>
 
     <main class="container">
       <!-- Income List -->
-      <section id="incomeList" class="transaction-list">
-        <!-- Transactions will be loaded here -->
-      </section>
+      <div class="table-container">
+        <table id="incomeTable" class="transaction-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Amount</th>
+              <th>Category</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Transactions will be loaded here -->
+          </tbody>
+        </table>
+      </div>
     </main>
 
     <!-- Floating Add Button -->
@@ -66,11 +82,17 @@
 
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-      const phone = localStorage.getItem("loggedInUser");
+      const phone = sessionStorage.getItem("currentUser");
       if (!phone) {
         window.location.href = 'index.html';
         return;
       }
+
+      const logoutBtn = document.getElementById('logoutBtn');
+      logoutBtn.addEventListener('click', () => {
+        sessionStorage.removeItem("currentUser");
+        window.location.href = 'index.html';
+      });
 
       const modal = document.getElementById('incomeModal');
       const form = document.getElementById('incomeForm');
@@ -84,7 +106,7 @@
       const addIncomeBtn = document.getElementById('addIncomeBtn');
       const closeModal = document.getElementById('closeModal');
       const backBtn = document.getElementById('backBtn');
-      const incomeList = document.getElementById('incomeList');
+      const incomeTableBody = document.querySelector('#incomeTable tbody');
 
       // Set default date to today
       const today = new Date().toISOString().split('T')[0];
@@ -96,21 +118,21 @@
         const incomes = userData.currentMonthTransactions.filter(t => t.type === 'Income').sort((a, b) => new Date(b.date) - new Date(a.date));
 
         if (incomes.length === 0) {
-          incomeList.innerHTML = '<p class="muted">No incomes yet</p>';
+          incomeTableBody.innerHTML = '<tr><td colspan="5" class="no-data">No incomes yet</td></tr>';
           return;
         }
 
-        incomeList.innerHTML = incomes.map(t => `
-          <article class="transaction-item">
-            <div class="transaction-info">
-              <div class="transaction-title">${t.title}</div>
-              <div class="transaction-details">₹${t.amount} • ${t.category} • ${t.date}</div>
-            </div>
-            <div class="transaction-actions">
+        incomeTableBody.innerHTML = incomes.map(t => `
+          <tr>
+            <td>${t.title}</td>
+            <td>₹${t.amount}</td>
+            <td>${t.category}</td>
+            <td>${t.date}</td>
+            <td>
               <button class="edit-btn" data-id="${t.id}">Edit</button>
               <button class="delete-btn" data-id="${t.id}">Delete</button>
-            </div>
-          </article>
+            </td>
+          </tr>
         `).join('');
 
         // Add event listeners for edit and delete

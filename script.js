@@ -8,6 +8,18 @@ document.addEventListener("DOMContentLoaded", () => {
   const otpInput = document.getElementById("otpInput");
   const otpSection = document.getElementById("otpSection");
 
+  // Check if user is logged in
+  const currentUser = sessionStorage.getItem("currentUser");
+  if (currentUser) {
+    // Show logout button
+    loginBtn.textContent = "🔒";
+    loginBtn.setAttribute("aria-label", "Logout");
+  } else {
+    // Show login button
+    loginBtn.textContent = "🔒";
+    loginBtn.setAttribute("aria-label", "Login");
+  }
+
   const periodModal = document.getElementById("periodModal");
   const yearSelect = document.getElementById("yearSelect");
   const monthSelect = document.getElementById("monthSelect");
@@ -17,9 +29,18 @@ document.addEventListener("DOMContentLoaded", () => {
   let selectedYear = localStorage.getItem("selectedYear") ? parseInt(localStorage.getItem("selectedYear")) : null;
   let selectedMonth = localStorage.getItem("selectedMonth") ? parseInt(localStorage.getItem("selectedMonth")) : null;
 
-  // Show login modal
+  // Show appropriate modal based on login status
   loginBtn.addEventListener("click", () => {
-    loginModal.setAttribute("aria-hidden", "false");
+    const currentUser = sessionStorage.getItem("currentUser");
+    if (currentUser) {
+      // Show already logged in modal
+      const loggedInMessage = document.getElementById("loggedInMessage");
+      loggedInMessage.textContent = `You are already logged in as ${currentUser}`;
+      document.getElementById("alreadyLoggedInModal").setAttribute("aria-hidden", "false");
+    } else {
+      // Show login modal
+      loginModal.setAttribute("aria-hidden", "false");
+    }
   });
 
   // Close modal
@@ -86,7 +107,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (data.success) {
         alert("OTP Verified!");
-        localStorage.setItem("loggedInUser", phone);
+        sessionStorage.setItem("currentUser", phone);
+        localStorage.setItem("currentUser", phone);
 
         if (!localStorage.getItem(phone)) {
           localStorage.setItem(phone, JSON.stringify({
@@ -121,7 +143,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Load dashboard data
   function loadUserData(year, month) {
-    const phone = localStorage.getItem("loggedInUser");
+    const phone = sessionStorage.getItem("currentUser");
     if (!phone) return;
 
     const userData = JSON.parse(localStorage.getItem(phone));
@@ -154,7 +176,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Auto-load data if logged in
-  if (localStorage.getItem("loggedInUser")) {
+  if (sessionStorage.getItem("currentUser")) {
     loadUserData(null, null);
   }
 
@@ -184,8 +206,209 @@ document.addEventListener("DOMContentLoaded", () => {
 
   monthBtn.addEventListener('click', showPeriodSelection);
 
+  // Handle already logged in modal buttons
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    sessionStorage.removeItem("currentUser");
+    document.getElementById("alreadyLoggedInModal").setAttribute("aria-hidden", "true");
+    // Show login modal after logout
+    loginModal.setAttribute("aria-hidden", "false");
+    // Update button state
+    loginBtn.setAttribute("aria-label", "Login");
+  });
+
+  document.getElementById('cancelBtn').addEventListener('click', () => {
+    document.getElementById("alreadyLoggedInModal").setAttribute("aria-hidden", "true");
+  });
+
   // Navigation
   document.getElementById('cardIncome').addEventListener('click', () => window.location.href = 'income.html');
   document.getElementById('cardExpense').addEventListener('click', () => window.location.href = 'expense.html');
   document.getElementById('cardHistory').addEventListener('click', () => window.location.href = 'history.html');
+
+  // Export to Excel functionality
+  const exportBtn = document.getElementById('exportBtn');
+  exportBtn.addEventListener('click', exportToExcel);
+
+  function exportToExcel() {
+    const phone = sessionStorage.getItem("currentUser");
+    if (!phone) {
+      alert("Please log in to export transactions.");
+      return;
+    }
+
+    const userData = JSON.parse(localStorage.getItem(phone));
+    let transactions = [];
+
+    // Determine the selected month and year
+    let year = selectedYear;
+    let month = selectedMonth;
+
+    if (!year || !month) {
+      // If no period selected, use current month
+      const now = new Date();
+      year = now.getFullYear();
+      month = now.getMonth() + 1;
+    }
+
+    const periodKey = `${year}-${month.toString().padStart(2, '0')}`;
+    if (userData.archivedMonths[periodKey]) {
+      transactions = userData.archivedMonths[periodKey];
+    } else if (new Date().getFullYear() === year && new Date().getMonth() + 1 === month) {
+      transactions = userData.currentMonthTransactions;
+    }
+
+    if (transactions.length === 0) {
+      alert("No transactions found for the selected month.");
+      return;
+    }
+
+    // Prepare data for Excel
+    const data = transactions.map(t => ({
+      Date: t.date,
+      Type: t.type,
+      Amount: t.amount,
+      Category: t.category,
+      Notes: t.title // Assuming 'title' is the notes field
+    }));
+
+    // Create worksheet
+    const ws = XLSX.utils.json_to_sheet(data);
+
+    // Create workbook
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Transactions");
+
+    // Generate filename
+    const monthNames = ["January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"];
+    const monthName = monthNames[month - 1];
+    const filename = `Transaction_History_${monthName}_${year}.xlsx`;
+
+    // Download the file
+    XLSX.writeFile(wb, filename);
+  }
+
+  // Chart modal functionality
+  const chartBtn = document.getElementById('chartBtn');
+  const chartModal = document.getElementById('chartModal');
+  const closeChartModal = document.getElementById('closeChartModal');
+  const chartTypeSelect = document.getElementById('chartTypeSelect');
+  const chartCanvas = document.getElementById('chartCanvas');
+
+  let chartInstance = null;
+
+  chartBtn.addEventListener('click', () => {
+    const phone = sessionStorage.getItem("currentUser");
+    if (!phone) {
+      alert("Please log in to view charts.");
+      return;
+    }
+    showChartModal();
+  });
+
+  closeChartModal.addEventListener('click', () => {
+    hideChartModal();
+  });
+
+  chartModal.addEventListener('click', (e) => {
+    if (e.target === chartModal) {
+      hideChartModal();
+    }
+  });
+
+  chartTypeSelect.addEventListener('change', () => {
+    renderChart();
+  });
+
+  function showChartModal() {
+    chartModal.setAttribute('aria-hidden', 'false');
+    renderChart();
+  }
+
+  function hideChartModal() {
+    chartModal.setAttribute('aria-hidden', 'true');
+    if (chartInstance) {
+      chartInstance.destroy();
+      chartInstance = null;
+    }
+  }
+
+  function getChartData() {
+    const phone = sessionStorage.getItem("currentUser");
+    if (!phone) return { income: 0, expense: 0 };
+
+    const userData = JSON.parse(localStorage.getItem(phone));
+    let transactions = [];
+
+    let year = selectedYear;
+    let month = selectedMonth;
+
+    if (!year || !month) {
+      const now = new Date();
+      year = now.getFullYear();
+      month = now.getMonth() + 1;
+    }
+
+    const periodKey = `${year}-${month.toString().padStart(2, '0')}`;
+    if (userData.archivedMonths[periodKey]) {
+      transactions = userData.archivedMonths[periodKey];
+    } else if (new Date().getFullYear() === year && new Date().getMonth() + 1 === month) {
+      transactions = userData.currentMonthTransactions;
+    }
+
+    const totalIncome = transactions.filter(t => t.type === "Income").reduce((sum, t) => sum + t.amount, 0);
+    const totalExpense = transactions.filter(t => t.type === "Expense").reduce((sum, t) => sum + t.amount, 0);
+
+    return { income: totalIncome, expense: totalExpense };
+  }
+
+  function renderChart() {
+    const data = getChartData();
+    const ctx = chartCanvas.getContext('2d');
+
+    if (chartInstance) {
+      chartInstance.destroy();
+    }
+
+    const chartType = chartTypeSelect.value;
+    const config = {
+      type: chartType,
+      data: {
+        labels: ['Income', 'Expense'],
+        datasets: [{
+          label: 'Amount (₹)',
+          data: [data.income, data.expense],
+          backgroundColor: [
+            'rgba(40, 167, 69, 0.8)', // Green for Income
+            'rgba(220, 53, 69, 0.8)'  // Red for Expense
+          ],
+          borderColor: [
+            'rgba(40, 167, 69, 1)',
+            'rgba(220, 53, 69, 1)'
+          ],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'top',
+          },
+          title: {
+            display: true,
+            text: 'Income vs Expense'
+          }
+        },
+        scales: chartType === 'bar' ? {
+          y: {
+            beginAtZero: true
+          }
+        } : {}
+      }
+    };
+
+    chartInstance = new Chart(ctx, config);
+  }
 });

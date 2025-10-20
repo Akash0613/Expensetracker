@@ -15,13 +15,16 @@
     <header class="topbar">
       <h1 class="app-title"><span class="animated">Transaction</span> <span class="glow">History</span></h1>
 
+      <!-- Logout button -->
+      <button id="logoutBtn" class="round-btn" aria-label="Logout">🔒</button>
+
       <!-- Back button -->
       <button id="backBtn" class="round-btn" aria-label="Back">←</button>
     </header>
 
     <main class="container">
       <div class="table-container">
-        <table id="historyTable" class="history-table">
+        <table id="historyTable" class="transaction-table">
           <thead>
             <tr>
               <th data-sort="date">Date <span class="sort-icon">↕️</span></th>
@@ -41,11 +44,17 @@
 
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-      const phone = localStorage.getItem("loggedInUser");
+      const phone = sessionStorage.getItem("currentUser");
       if (!phone) {
         window.location.href = 'index.html';
         return;
       }
+
+      const logoutBtn = document.getElementById('logoutBtn');
+      logoutBtn.addEventListener('click', () => {
+        sessionStorage.removeItem("currentUser");
+        window.location.href = 'index.html';
+      });
 
       const tableBody = document.querySelector('#historyTable tbody');
       const backBtn = document.getElementById('backBtn');
